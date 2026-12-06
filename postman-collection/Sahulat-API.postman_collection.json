@@ -1,0 +1,260 @@
+{
+  "info": {
+    "name": "Sahulat MERN Marketplace API \u2014 FemHack 2026",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Complete REST API collection for Sahulat (Auth, Provider Verification with ImageKit, Services, Booking Lifecycle, Wallet Payments, Notifications, Admin)."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Login (Customer / Provider / Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@sahulat.pk\",\n  \"password\": \"Password123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Register Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Zoya Malik\",\n  \"email\": \"zoya@sahulat.pk\",\n  \"password\": \"Password123!\",\n  \"role\": \"customer\",\n  \"area\": \"Clifton\",\n  \"address\": \"Block 2, Clifton, Karachi\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Register Admin (With Invite Code)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hackathon Judge\",\n  \"email\": \"judge@sahulat.pk\",\n  \"password\": \"Password123!\",\n  \"role\": \"admin\",\n  \"inviteCode\": \"FEMHACK2026-ADMIN\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Current User (/me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Provider & ImageKit Verification",
+      "item": [
+        {
+          "name": "Get Verified Providers (Public)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/providers/verified"
+          }
+        },
+        {
+          "name": "Upload Verification Document (Multer -> ImageKit)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/providers/documents",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "docType",
+                  "value": "CNIC_FRONT",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "CNIC Front Copy",
+                  "type": "text"
+                },
+                {
+                  "key": "document",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Submit Verification Application",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/providers/submit-verification"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Services",
+      "item": [
+        {
+          "name": "List & Search Services",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/services?verifiedOnly=true"
+          }
+        },
+        {
+          "name": "Get Categories",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/services/categories"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Bookings & Public Tracking",
+      "item": [
+        {
+          "name": "Public Track Booking by Tracking Number",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/bookings/track/SH-2026-0001"
+          }
+        },
+        {
+          "name": "Get My Bookings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/bookings/my"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Wallet & Payments",
+      "item": [
+        {
+          "name": "Get Wallet Balance & Transactions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/wallet"
+          }
+        },
+        {
+          "name": "Top Up Wallet (Idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/wallet/topup",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 5000,\n  \"idempotencyKey\": \"postman-topup-001\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Admin",
+      "item": [
+        {
+          "name": "Admin Dashboard Analytics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/stats"
+          }
+        },
+        {
+          "name": "Export Bookings CSV",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/export/bookings-csv"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,48 +1,24 @@
-const mongoose = require('mongoose');
 
-const cache =
-  global.mongooseCache ||
-  (global.mongooseCache = {
-    connection: null,
-    promise: null,
-    mongoServer: null,
-  });
+const mongoose = require('mongoose');
+const dns = require('node:dns');
+
+dns.setServers(['1.1.1.1', '8.8.8.8']);
 
 const connectDB = async () => {
-  if (cache.connection?.connection.readyState === 1) {
-    return cache.connection;
-  }
-
-  if (cache.connection) {
-    cache.connection = null;
-    cache.promise = null;
-  }
-
-  if (!cache.promise) {
-    cache.promise = (async () => {
-      let uri = process.env.MONGODB_URI;
-
-      if (process.env.NODE_ENV === 'production') {
-        if (!uri) {
-          throw new Error('MONGODB_URI must be configured in production.');
-        }
-      } else {
-        const { MongoMemoryServer } = require('mongodb-memory-server');
-        if (!cache.mongoServer) {
-          cache.mongoServer = await MongoMemoryServer.create();
-        }
-        uri = cache.mongoServer.getUri();
-      }
-
-      return mongoose.connect(uri);
-    })();
-  }
-
   try {
-    cache.connection = await cache.promise;
-    return cache.connection;
+    const uri = process.env.MONGODB_URI;
+
+    if (!uri) {
+      throw new Error('MONGODB_URI is missing in .env');
+    }
+
+    await mongoose.connect(uri);
+
+    console.log('Connected to MongoDB Atlas');
+
+    return mongoose.connection;
   } catch (error) {
-    cache.promise = null;
+    console.error('Error connecting to MongoDB:', error);
     throw error;
   }
 };
